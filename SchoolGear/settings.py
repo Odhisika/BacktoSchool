@@ -53,6 +53,10 @@ INSTALLED_APPS = [
     'electronics',
     'stationary',
      'core',
+     'reports',
+    'vendors',
+    
+    
 
 
 ]
@@ -204,3 +208,59 @@ JAZZMIN_SETTINGS = {
     "open_my_account": False,
     "default_collapse": False,
 }
+
+# Step 3: Create a settings.py for Jazzmin to include your custom reports link
+
+JAZZMIN_SETTINGS = {
+    "site_title": "Product Store Admin",
+    "site_header": "Product Management",
+    "site_brand": "Product Store",
+    "site_logo": None,
+    "welcome_sign": "Welcome to the Product Store Admin",
+    "copyright": "Product Store Ltd",
+    
+
+    "custom_links": {
+        "store": [  # Links grouped under the 'store' app section
+            {
+                "name": "📊 Product Reports",
+                "url": "product-reports",
+                "icon": "fas fa-chart-pie",
+                "permissions": ["auth.view_user"]
+            },
+            {
+                "name": "🧾 Orders Report",
+                "url": "order-reports",
+                "icon": "fas fa-receipt",
+                "permissions": ["auth.view_user"]
+            },
+            {
+                "name": "💰 Finance Report",
+                "url": "finance-reports",
+                "icon": "fas fa-money-bill-wave",
+                "permissions": ["auth.view_user"]
+            },
+        ]
+    },
+
+
+    
+    # Icons for models
+    "icons": {
+        "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
+        "Product": "fas fa-box",
+        "Book": "fas fa-book",
+        "Electronics": "fas fa-laptop",
+        "Clothing": "fas fa-tshirt",
+        "Footwear": "fas fa-shoe-prints",
+        "Stationary": "fas fa-pencil-alt",
+        "Provisions": "fas fa-shopping-basket",
+    },
+    
+    # UI Tweaks
+    "show_ui_builder": True,
+    "changeform_format": "horizontal_tabs",
+    "related_modal_active": True
+}
+

@@ -1,0 +1,549 @@
+{% extends "admin/base.html" %}
+{% load i18n admin_urls static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .stats-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        padding: 20px;
+        min-width: 200px;
+        flex-grow: 1;
+    }
+    
+    .stat-card h3 {
+        margin-top: 0;
+        color: #333;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+    }
+    
+    .stat-number {
+        font-size: 2em;
+        font-weight: bold;
+        color: var(--primary);
+        text-align: center;
+        margin: 10px 0;
+    }
+    
+    .stat-growth {
+        text-align: center;
+        font-weight: bold;
+    }
+    
+    .positive-growth {
+        color: #38a169;
+    }
+    
+    .negative-growth {
+        color: #e53e3e;
+    }
+
+    .neutral-growth {
+        color: #718096;
+    }
+    
+    .data-card {
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    th, td {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    th {
+        background-color: #f8f9fa;
+    }
+    
+    .chart-container {
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+        height: 300px;
+    }
+
+    .period-filter {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .period-filter a {
+        padding: 8px 16px;
+        background-color: #f1f5f9;
+        border-radius: 4px;
+        text-decoration: none;
+        color: #334155;
+    }
+
+    .period-filter a.active {
+        background-color: var(--primary);
+        color: white;
+    }
+    
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .report-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--primary);
+    }
+
+    .payment-stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .payment-card {
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        padding: 20px;
+    }
+
+    .payment-card.paid {
+        border-left: 5px solid #38a169;
+    }
+
+    .payment-card.unpaid {
+        border-left: 5px solid #e53e3e;
+    }
+
+    .payment-card.pending {
+        border-left: 5px solid #ecc94b;
+    }
+
+    .metric-row {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid #eee;
+        padding: 8px 0;
+    }
+
+    .metric-label {
+        font-weight: normal;
+        color: #4a5568;
+    }
+
+    .metric-value {
+        font-weight: bold;
+    }
+    
+    @media print {
+        .period-filter, .jazzmin-navbar {
+            display: none !important;
+        }
+        
+        .chart-container {
+            page-break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<!-- Include Chart.js library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="container-fluid">
+    
+    <div class="report-header">
+        <div class="report-title">Financial Dashboard</div>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-primary">Print Report</button>
+    </div>
+    
+    <!-- Time period selector -->
+    <div class="period-filter">
+        <a href="?period=day" class="{% if period == 'day' %}active{% endif %}">Daily</a>
+        <a href="?period=week" class="{% if period == 'week' %}active{% endif %}">Weekly</a>
+        <a href="?period=month" class="{% if period == 'month' %}active{% endif %}">Monthly</a>
+        <a href="?period=quarter" class="{% if period == 'quarter' %}active{% endif %}">Quarterly</a>
+        <a href="?period=year" class="{% if period == 'year' %}active{% endif %}">Yearly</a>
+    </div>
+    
+    <!-- Date Range Info -->
+    <div class="data-card">
+        <h2>Report Period: {{ start_date|date:"M d, Y" }} to {{ end_date|date:"M d, Y" }}</h2>
+    </div>
+    
+    <!-- Summary Stats -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <h3>Total Revenue (All Time)</h3>
+            <div class="stat-number">₵{{ total_revenue|floatformat:2 }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Current Period Revenue</h3>
+            <div class="stat-number">₵{{ current_period_revenue|floatformat:2 }}</div>
+            <div class="stat-growth {% if revenue_growth_rate > 0 %}positive-growth{% elif revenue_growth_rate < 0 %}negative-growth{% else %}neutral-growth{% endif %}">
+                {% if revenue_growth_rate > 0 %}↑{% elif revenue_growth_rate < 0 %}↓{% else %}━{% endif %}
+                {{ revenue_growth_rate|floatformat:2 }}%
+            </div>
+        </div>
+        <div class="stat-card">
+            <h3>Average Order Value</h3>
+            <div class="stat-number">₵{{ average_order_value|floatformat:2 }}</div>
+            <div class="stat-growth {% if aov_growth_rate > 0 %}positive-growth{% elif aov_growth_rate < 0 %}negative-growth{% else %}neutral-growth{% endif %}">
+                {% if aov_growth_rate > 0 %}↑{% elif aov_growth_rate < 0 %}↓{% else %}━{% endif %}
+                {{ aov_growth_rate|floatformat:2 }}%
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Status Cards -->
+    <div class="payment-stats-container">
+        <div class="payment-card paid">
+            <h3>Paid Orders</h3>
+            <div class="metric-row">
+                <span class="metric-label">Count:</span>
+                <span class="metric-value">{{ paid_orders_count }}</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Value:</span>
+                <span class="metric-value">₵{{ paid_orders_value|floatformat:2 }}</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">% of Total:</span>
+                <span class="metric-value">{{ paid_percentage|floatformat:1 }}%</span>
+            </div>
+        </div>
+        
+        <div class="payment-card pending">
+            <h3>Pending Payments</h3>
+            <div class="metric-row">
+                <span class="metric-label">Count:</span>
+                <span class="metric-value">{{ pending_orders_count }}</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Value:</span>
+                <span class="metric-value">₵{{ pending_orders_value|floatformat:2 }}</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">% of Total:</span>
+                <span class="metric-value">{{ pending_percentage|floatformat:1 }}%</span>
+            </div>
+        </div>
+        
+        <div class="payment-card unpaid">
+            <h3>Unpaid Orders</h3>
+            <div class="metric-row">
+                <span class="metric-label">Count:</span>
+                <span class="metric-value">{{ unpaid_orders_count }}</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Value:</span>
+                <span class="metric-value">₵{{ unpaid_orders_value|floatformat:2 }}</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">% of Total:</span>
+                <span class="metric-value">{{ unpaid_percentage|floatformat:1 }}%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Revenue chart -->
+        <div class="col-12">
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Payment Status Distribution -->
+        <div class="col-md-6">
+            <div class="chart-container">
+                <canvas id="paymentStatusChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Revenue by Product Category -->
+        <div class="col-md-6">
+            <div class="chart-container">
+                <canvas id="categoryRevenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Metrics -->
+    <div class="data-card">
+        <h2>Financial Metrics</h2>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Current Period</th>
+                    <th>Previous Period</th>
+                    <th>Change</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Total Revenue</td>
+                    <td>₵{{ current_period_revenue|floatformat:2 }}</td>
+                    <td>₵{{ previous_period_revenue|floatformat:2 }}</td>
+                    <td class="{% if revenue_growth_rate > 0 %}positive-growth{% elif revenue_growth_rate < 0 %}negative-growth{% else %}neutral-growth{% endif %}">
+                        {% if revenue_growth_rate > 0 %}↑{% elif revenue_growth_rate < 0 %}↓{% else %}━{% endif %}
+                        {{ revenue_growth_rate|floatformat:2 }}%
+                    </td>
+                </tr>
+                <tr>
+                    <td>Average Order Value</td>
+                    <td>₵{{ average_order_value|floatformat:2 }}</td>
+                    <td>₵{{ previous_average_order_value|floatformat:2 }}</td>
+                    <td class="{% if aov_growth_rate > 0 %}positive-growth{% elif aov_growth_rate < 0 %}negative-growth{% else %}neutral-growth{% endif %}">
+                        {% if aov_growth_rate > 0 %}↑{% elif aov_growth_rate < 0 %}↓{% else %}━{% endif %}
+                        {{ aov_growth_rate|floatformat:2 }}%
+                    </td>
+                </tr>
+                <tr>
+                    <td>Payment Conversion Rate</td>
+                    <td>{{ payment_conversion_rate|floatformat:1 }}%</td>
+                    <td>{{ previous_payment_conversion_rate|floatformat:1 }}%</td>
+                    <td class="{% if conversion_growth_rate > 0 %}positive-growth{% elif conversion_growth_rate < 0 %}negative-growth{% else %}neutral-growth{% endif %}">
+                        {% if conversion_growth_rate > 0 %}↑{% elif conversion_growth_rate < 0 %}↓{% else %}━{% endif %}
+                        {{ conversion_growth_rate|floatformat:2 }}%
+                    </td>
+                </tr>
+                <tr>
+                    <td>Total Outstanding Amount</td>
+                    <td>₵{{ total_outstanding|floatformat:2 }}</td>
+                    <td>₵{{ previous_total_outstanding|floatformat:2 }}</td>
+                    <td class="{% if outstanding_growth_rate < 0 %}positive-growth{% elif outstanding_growth_rate > 0 %}negative-growth{% else %}neutral-growth{% endif %}">
+                        {% if outstanding_growth_rate > 0 %}↑{% elif outstanding_growth_rate < 0 %}↓{% else %}━{% endif %}
+                        {{ outstanding_growth_rate|floatformat:2 }}%
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Top Products by Revenue -->
+    <div class="data-card">
+        <h2>Top Products by Revenue</h2>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Total Revenue</th>
+                    <th>Units Sold</th>
+                    <th>Average Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in top_products_by_revenue %}
+                <tr>
+                    <td>{{ product.product__product_name }}</td>
+                    <td>₵{{ product.total_revenue|floatformat:2 }}</td>
+                    <td>{{ product.total_quantity }}</td>
+                    <td>₵{{ product.average_price|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No product revenue data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="data-card">
+        <h2>Payment Methods</h2>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Payment Method</th>
+                    <th>Number of Transactions</th>
+                    <th>Total Amount</th>
+                    <th>% of Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for method in payment_methods %}
+                <tr>
+                    <td>{{ method.payment_method }}</td>
+                    <td>{{ method.count }}</td>
+                    <td>₵{{ method.total_amount|floatformat:2 }}</td>
+                    <td>{{ method.percentage|floatformat:1 }}%</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No payment method data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Chart initialization script -->
+    <script>
+        // Wait for the DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Revenue chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: {{ chart_dates|safe }},
+                    datasets: [
+                        {
+                            label: 'Total Revenue (₵)',
+                            data: {{ chart_revenue|safe }},
+                            borderColor: '#3490dc',
+                            backgroundColor: 'rgba(52, 144, 220, 0.2)',
+                            yAxisID: 'y',
+                            fill: true
+                        },
+                        {
+                            label: 'Paid Revenue (₵)',
+                            data: {{ chart_paid_revenue|safe }},
+                            borderColor: '#38a169',
+                            backgroundColor: 'rgba(56, 161, 105, 0.2)',
+                            yAxisID: 'y',
+                            fill: true
+                        },
+                        {
+                            label: 'Pending Revenue (₵)',
+                            data: {{ chart_pending_revenue|safe }},
+                            borderColor: '#ecc94b',
+                            backgroundColor: 'rgba(236, 201, 75, 0.2)',
+                            yAxisID: 'y',
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time Period'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Revenue (₵)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Revenue Trends'
+                        }
+                    }
+                }
+            });
+            
+            // Payment Status Pie Chart
+            const paymentStatusCtx = document.getElementById('paymentStatusChart').getContext('2d');
+            new Chart(paymentStatusCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Paid', 'Pending', 'Unpaid'],
+                    datasets: [{
+                        data: [
+                            {{ paid_orders_value }}, 
+                            {{ pending_orders_value }}, 
+                            {{ unpaid_orders_value }}
+                        ],
+                        backgroundColor: [
+                            '#38a169', '#ecc94b', '#e53e3e'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Revenue by Payment Status'
+                        }
+                    }
+                }
+            });
+            
+            // Category Revenue Chart
+            const categoryRevenueCtx = document.getElementById('categoryRevenueChart').getContext('2d');
+            new Chart(categoryRevenueCtx, {
+                type: 'bar',
+                data: {
+                    labels: {{ category_labels|safe }},
+                    datasets: [{
+                        label: 'Revenue by Category (₵)',
+                        data: {{ category_revenue|safe }},
+                        backgroundColor: [
+                            '#4C51BF', '#38B2AC', '#ED8936', '#ECC94B', '#48BB78', '#F56565',
+                            '#667EEA', '#9F7AEA', '#ED64A6', '#F56565', '#3182CE', '#38B2AC'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Revenue (₵)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Revenue by Product Category'
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</div>
+{% endblock %}

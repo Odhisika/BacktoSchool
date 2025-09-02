@@ -19,8 +19,6 @@ class MyAccountManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, username, password):
-        # For superusers, we supply empty strings for first_name and last_name,
-        # since only email, username, and password are required.
         user = self.create_user(
             first_name='',
             last_name='',
@@ -41,6 +39,7 @@ class Account(AbstractBaseUser, PermissionsMixin):
     username      = models.CharField(max_length=50, unique=True)
     email         = models.EmailField(max_length=100, unique=True)
     phone_number  = models.CharField(max_length=50, blank=True)
+    is_vendor = models.BooleanField(default=False)
 
     # Required fields
     date_joined   = models.DateTimeField(auto_now_add=True)
@@ -51,12 +50,12 @@ class Account(AbstractBaseUser, PermissionsMixin):
     is_superadmin = models.BooleanField(default=False)
 
     USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['username']  # first_name and last_name are optional now
+    REQUIRED_FIELDS = ['username']  
 
     objects = MyAccountManager()
 
     def full_name(self):
-        # Strip extra spaces in case first_name or last_name is empty.
+       
         return f'{self.first_name} {self.last_name}'.strip()
 
     def __str__(self):
@@ -79,7 +78,7 @@ class UserProfile(models.Model):
     country = models.CharField(blank=True, max_length=20)
 
     def __str__(self):
-        # Return first_name if available; otherwise, fall back to email.
+        
         return self.user.first_name if self.user.first_name else self.user.email
 
     def full_address(self):

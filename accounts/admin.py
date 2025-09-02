@@ -30,4 +30,13 @@ admin.site.register(UserProfile, UserProfileAdmin)
 
 #AdminB
 #backtoshool@gmail.com
-#backtoschool
+#
+
+#2nd account
+#back2school@gmail.com
+#Admin
+#123456
+
+
+
+#py manage.py changepassword (username/email)

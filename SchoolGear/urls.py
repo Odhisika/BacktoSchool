@@ -33,6 +33,10 @@ urlpatterns = [
     path('electronics/', include('electronics.urls')),
     path('clothing/', include('clothing.urls')),
     path('footwear/', include('footwear.urls')),
+    path('vendors/', include('vendors.urls', namespace='vendors')),
+    path('admin/reports/products/', views.product_reports_view, name='product-reports'),
+    path('admin/reports/orders/', views.order_reports_view, name='order-reports'),
+    path ('admin/reports/finance/', views.finance_dashboard_view, name='finance-reports'),
 
     path('chatbot-reply/', views.chatbot_reply, name='chatbot_reply'),
 

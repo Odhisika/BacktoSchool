@@ -17,6 +17,11 @@ class Order(models.Model):
         ('Cancelled', 'Cancelled'),
     ]
 
+    PAYMENT_METHOD_CHOICES = [
+        ('Bank Transfer', 'Bank Transfer'),
+        ('Mobile Money', 'Mobile Money'),
+    ]
+
     user = models.ForeignKey(Account, on_delete=models.SET_NULL, null=True)
     order_number = models.CharField(max_length=20, unique=True)
     first_name = models.CharField(max_length=50)
@@ -32,6 +37,8 @@ class Order(models.Model):
     order_total = models.DecimalField(max_digits=10, decimal_places=2)
     tax = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending Payment')
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, default='Bank Transfer')
+    payment_id = models.CharField(max_length=100, blank=True, null=True)
     ip = models.GenericIPAddressField(blank=True, null=True)
     is_ordered = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -71,6 +78,9 @@ class OrderProduct(models.Model):
 
     def __str__(self):
         return f"{self.product.product_name} (x{self.quantity})"
+    
+
+
 
 
 
@@ -80,6 +90,8 @@ class PaymentProof(models.Model):
         ('confirmed', 'Confirmed'),
         ('rejected', 'Rejected'),
     ]
+   
+
 
     order = models.ForeignKey(Order, on_delete=models.CASCADE)
     user = models.ForeignKey(Account, on_delete=models.CASCADE)
@@ -91,3 +103,8 @@ class PaymentProof(models.Model):
 
     def __str__(self):
         return f'Proof for Order #{self.order.order_number}'
+
+
+
+
+

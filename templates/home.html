@@ -497,7 +497,7 @@ function processUserMessage(message) {
     addQuickReplies(["Bedding sets", "Desk supplies", "Storage solutions", "Personal care"]);
   }
   else if (message.includes('delivery') || message.includes('shipping')) {
-    addBotMessage("We offer free standard delivery for orders over ₵1000. Standard delivery takes 3-5 business days, while express delivery (additional $15) takes 1-2 business days. International shipping is also available. What else would you like to know about our delivery options?");
+    addBotMessage("We offer free standard delivery for orders over ₵1000. Standard delivery takes 3-5 business days, while express delivery (additional ₵100) takes 1-2 business days. Nationwide delivery  is also available. What else would you like to know about our delivery options?");
     addQuickReplies(["Delivery timeframes", "International shipping", "Track my order"]);
   }
   else if (message.includes('price') || message.includes('cost') || message.includes('discount')) {

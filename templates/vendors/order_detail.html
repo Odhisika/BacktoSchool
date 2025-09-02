@@ -1,0 +1,132 @@
+<!-- vendors/templates/vendors/order_detail.html -->
+{% extends 'vendors/base_vendor.html' %}
+
+{% block title %}Order #{{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-receipt me-2"></i>Order #{{ order.order_number }}</h2>
+    <a href="{% url 'vendors:orders' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to Orders
+    </a>
+</div>
+
+<div class="row">
+    <!-- Order Information -->
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Your Items in This Order</h5>
+            </div>
+            <div class="card-body">
+                {% for item in vendor_items %}
+                <div class="row align-items-center mb-3 {% if not forloop.last %}border-bottom pb-3{% endif %}">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            {% if item.product.images %}
+                                <img src="{{ item.product.images.url }}" alt="{{ item.product.product_name }}" 
+                                     style="width: 60px; height: 60px; object-fit: cover;" class="me-3 rounded">
+                            {% endif %}
+                            <div>
+                                <h6 class="mb-1">{{ item.product.product_name }}</h6>
+                                <small class="text-muted">{{ item.product.category.category_name }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <span class="badge bg-primary fs-6">{{ item.quantity }}</span>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        ₵{{ item.product_price|floatformat:2 }}
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <strong>₵{{ item.quantity|mul:item.product_price|floatformat:2 }}</strong>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <div class="row mt-3">
+                    <div class="col-md-8"></div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <strong>Your Total:</strong>
+                                    <strong>₵{% widthratio vendor_items.0.quantity|mul:vendor_items.0.product_price 1 1 %}{% for item in vendor_items %}{% if not forloop.first %}{% widthratio item.quantity|mul:item.product_price 1 1 %}{% endif %}{% endfor %}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Summary -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Order Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Order Status</label>
+                    <div>
+                        {% if order.status == 'Completed' %}
+                            <span class="badge bg-success fs-6">{{ order.status }}</span>
+                        {% elif order.status == 'Cancelled' %}
+                            <span class="badge bg-danger fs-6">{{ order.status }}</span>
+                        {% elif order.status == 'Processing' %}
+                            <span class="badge bg-warning fs-6">{{ order.status }}</span>
+                        {% else %}
+                            <span class="badge bg-info fs-6">{{ order.status|default:"New" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Order Date</label>
+                    <div>{{ order.created_at|date:"F d, Y \a\t H:i" }}</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Customer</label>
+                    <div>
+                        <strong>{{ order.user.full_name|default:order.user.username }}</strong><br>
+                        <small class="text-muted">{{ order.user.email }}</small>
+                    </div>
+                </div>
+                
+                {% if order.order_note %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Order Notes</label>
+                    <div class="alert alert-info">{{ order.order_note }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Shipping Information -->
+        {% if order.shipping_address %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Shipping Address</h5>
+            </div>
+            <div class="card-body">
+                <address>
+                    <strong>{{ order.first_name }} {{ order.last_name }}</strong><br>
+                    {{ order.address_line_1 }}<br>
+                    {% if order.address_line_2 %}{{ order.address_line_2 }}<br>{% endif %}
+                    {{ order.city }}, {{ order.state }}<br>
+                    {{ order.country }}
+                </address>
+                {% if order.phone %}
+                <p><i class="fas fa-phone me-1"></i> {{ order.phone }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

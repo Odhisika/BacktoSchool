@@ -1,0 +1,307 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static %}
+
+{% block extrastyle %}
+<style>
+    .stats-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        padding: 20px;
+        min-width: 200px;
+        flex-grow: 1;
+    }
+    
+    .stat-card h3 {
+        margin-top: 0;
+        color: #333;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+    }
+    
+    .stat-number {
+        font-size: 2em;
+        font-weight: bold;
+        color: #2c5282;
+        text-align: center;
+        margin: 10px 0;
+    }
+    
+    .product-list {
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    th, td {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    th {
+        background-color: #f8f9fa;
+    }
+    
+    .chart-container {
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+        height: 300px;
+    }
+</style>
+{% endblock %}
+
+{% block extrahead %}
+<!-- Include Chart.js library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>Product Reports Dashboard</h1>
+    
+    <!-- Summary Stats -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <h3>Total Products</h3>
+            <div class="stat-number">{{ total_products }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Available Products</h3>
+            <div class="stat-number">{{ available_products }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Unavailable Products</h3>
+            <div class="stat-number">{{ unavailable_products }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Average Rating</h3>
+            <div class="stat-number">{{ avg_rating|floatformat:1 }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Total Reviews</h3>
+            <div class="stat-number">{{ total_reviews }}</div>
+        </div>
+    </div>
+
+    <!-- Product Type Distribution -->
+    <div class="product-list">
+        <h2>Products by Type</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product Type</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for type, count in count_by_type.items %}
+                <tr>
+                    <td>{{ type }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Products by Category -->
+    <div class="product-list">
+        <h2>Products by Category</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Product Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in products_by_category %}
+                <tr>
+                    <td>{{ category.category_name }}</td>
+                    <td>{{ category.product_count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Most Reviewed Products -->
+    <div class="product-list">
+        <h2>Most Reviewed Products</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Number of Reviews</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in most_reviewed %}
+                <tr>
+                    <td><a href="{% url 'admin:store_product_change' product.id %}">{{ product.product_name }}</a></td>
+                    <td>{{ product.num_reviews }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="2">No review data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Top Rated Products -->
+    <div class="product-list">
+        <h2>Top Rated Products</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Average Rating</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in top_rated %}
+                <tr>
+                    <td><a href="{% url 'admin:store_product_change' product.id %}">{{ product.product_name }}</a></td>
+                    <td>{{ product.avg_rating|floatformat:1 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="2">No rating data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Low Stock Products -->
+    <div class="product-list">
+        <h2>Low Stock Products (< 10)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Current Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in low_stock_products %}
+                <tr>
+                    <td><a href="{% url 'admin:store_product_change' product.id %}">{{ product.product_name }}</a></td>
+                    <td>{{ product.stock }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="2">No low stock products</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="productTypeChart"></canvas>
+    </div>
+    <div class="chart-container">
+        <canvas id="categoryChart"></canvas>
+    </div>
+    
+    <!-- Chart initialization script -->
+    <script>
+        // Wait for the DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create a chart for product type distribution
+            let productTypeData = {
+                {% for type, count in count_by_type.items %}
+                    "{{ type }}": {{ count }},
+                {% endfor %}
+            };
+            
+            // Create a pie chart for product types
+            const productTypeCtx = document.getElementById('productTypeChart').getContext('2d');
+            new Chart(productTypeCtx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(productTypeData),
+                    datasets: [{
+                        data: Object.values(productTypeData),
+                        backgroundColor: [
+                            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Product Distribution by Type'
+                        }
+                    }
+                }
+            });
+            
+            // Add a bar chart for category distribution
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(categoryCtx, {
+                type: 'bar',
+                data: {
+                    labels: [{% for category in products_by_category %}"{{ category.category_name }}",{% endfor %}],
+                    datasets: [{
+                        label: 'Number of Products',
+                        data: [{% for category in products_by_category %}{{ category.product_count }},{% endfor %}],
+                        backgroundColor: '#36A2EB',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Products'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Categories'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Products by Category'
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</div>
+{% endblock %}

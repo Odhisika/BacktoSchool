@@ -1,0 +1,419 @@
+{% extends "admin/base.html" %}
+{% load i18n admin_urls static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .stats-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        padding: 20px;
+        min-width: 200px;
+        flex-grow: 1;
+    }
+    
+    .stat-card h3 {
+        margin-top: 0;
+        color: #333;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+    }
+    
+    .stat-number {
+        font-size: 2em;
+        font-weight: bold;
+        color: var(--primary);
+        text-align: center;
+        margin: 10px 0;
+    }
+    
+    .stat-growth {
+        text-align: center;
+        font-weight: bold;
+    }
+    
+    .positive-growth {
+        color: #38a169;
+    }
+    
+    .negative-growth {
+        color: #e53e3e;
+    }
+
+    .neutral-growth {
+        color: #718096;
+    }
+    
+    .data-card {
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    th, td {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    th {
+        background-color: #f8f9fa;
+    }
+    
+    .chart-container {
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+        height: 300px;
+    }
+
+    .period-filter {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .period-filter a {
+        padding: 8px 16px;
+        background-color: #f1f5f9;
+        border-radius: 4px;
+        text-decoration: none;
+        color: #334155;
+    }
+
+    .period-filter a.active {
+        background-color: var(--primary);
+        color: white;
+    }
+    
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .report-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--primary);
+    }
+    
+    @media print {
+        .period-filter, .jazzmin-navbar {
+            display: none !important;
+        }
+        
+        .chart-container {
+            page-break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<!-- Include Chart.js library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="container-fluid">
+    
+    <div class="report-header">
+        <div class="report-title">Order Reports Dashboard</div>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-primary">Print Report</button>
+    </div>
+    
+    <!-- Time period selector -->
+    <div class="period-filter">
+        <a href="?period=day" class="{% if period == 'day' %}active{% endif %}">Daily</a>
+        <a href="?period=week" class="{% if period == 'week' %}active{% endif %}">Weekly</a>
+        <a href="?period=month" class="{% if period == 'month' %}active{% endif %}">Monthly</a>
+    </div>
+    
+    <!-- Summary Stats -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <h3>Total Orders (All Time)</h3>
+            <div class="stat-number">{{ total_orders }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Current Period Orders</h3>
+            <div class="stat-number">{{ current_period_orders }}</div>
+            <div class="stat-growth {% if order_growth_rate > 0 %}positive-growth{% elif order_growth_rate < 0 %}negative-growth{% else %}neutral-growth{% endif %}">
+                {% if order_growth_rate > 0 %}↑{% elif order_growth_rate < 0 %}↓{% else %}━{% endif %}
+                {{ order_growth_rate|floatformat:2 }}%
+            </div>
+        </div>
+        <div class="stat-card">
+            <h3>Revenue (Current Period)</h3>
+            <div class="stat-number">₵{{ current_period_revenue|floatformat:2 }}</div>
+            <div class="stat-growth {% if revenue_growth_rate > 0 %}positive-growth{% elif revenue_growth_rate < 0 %}negative-growth{% else %}neutral-growth{% endif %}">
+                {% if revenue_growth_rate > 0 %}↑{% elif revenue_growth_rate < 0 %}↓{% else %}━{% endif %}
+                {{ revenue_growth_rate|floatformat:2 }}%
+            </div>
+        </div>
+    </div>
+
+    <!-- Date Range Info -->
+    <div class="data-card">
+        <h2>Report Period: {{ start_date|date:"M d, Y" }} to {{ end_date|date:"M d, Y" }}</h2>
+    </div>
+
+    <div class="row">
+        <!-- Sales chart -->
+        <div class="col-12">
+            <div class="chart-container">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Order Status -->
+        <div class="col-md-6">
+            <div class="chart-container">
+                <canvas id="orderStatusChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Payment Status -->
+        <div class="col-md-6">
+            <div class="chart-container">
+                <canvas id="paymentStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Orders by Status -->
+        <div class="col-md-6">
+            <div class="data-card">
+                <h2>Orders by Status</h2>
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for status in orders_by_status %}
+                        <tr>
+                            <td>{{ status.status }}</td>
+                            <td>{{ status.count }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2">No orders available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Payment Status -->
+        <div class="col-md-6">
+            <div class="data-card">
+                <h2>Payment Proof Status</h2>
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Pending</td>
+                            <td>{{ payment_status_counts.pending }}</td>
+                        </tr>
+                        <tr>
+                            <td>Confirmed</td>
+                            <td>{{ payment_status_counts.confirmed }}</td>
+                        </tr>
+                        <tr>
+                            <td>Rejected</td>
+                            <td>{{ payment_status_counts.rejected }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Most Ordered Products -->
+    <div class="data-card">
+        <h2>Most Ordered Products</h2>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Total Quantity Ordered</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in most_ordered_products %}
+                <tr>
+                    <td>{{ product.product__product_name }}</td>
+                    <td>{{ product.total_quantity }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="2">No order data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Chart initialization script -->
+    <script>
+        // Wait for the DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sales chart
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: {{ chart_dates|safe }},
+                    datasets: [
+                        {
+                            label: 'Total Sales (₦)',
+                            data: {{ chart_sales|safe }},
+                            borderColor: '#3490dc',
+                            backgroundColor: 'rgba(52, 144, 220, 0.2)',
+                            yAxisID: 'y',
+                            fill: true
+                        },
+                        {
+                            label: 'Order Count',
+                            data: {{ chart_orders|safe }},
+                            borderColor: '#e3342f',
+                            backgroundColor: 'rgba(227, 52, 47, 0.2)',
+                            yAxisID: 'y1',
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time Period'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Revenue (₦)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false
+                            },
+                            title: {
+                                display: true,
+                                text: 'Number of Orders'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Sales and Order Trends'
+                        }
+                    }
+                }
+            });
+            
+            // Order Status Pie Chart
+            const orderStatusCtx = document.getElementById('orderStatusChart').getContext('2d');
+            new Chart(orderStatusCtx, {
+                type: 'pie',
+                data: {
+                    labels: {{ status_labels|safe }},
+                    datasets: [{
+                        data: {{ status_counts|safe }},
+                        backgroundColor: [
+                            '#4C51BF', '#38B2AC', '#ED8936', '#ECC94B', '#48BB78', '#F56565'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Order Status Distribution'
+                        }
+                    }
+                }
+            });
+            
+            // Payment Status Pie Chart
+            const paymentStatusCtx = document.getElementById('paymentStatusChart').getContext('2d');
+            new Chart(paymentStatusCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Pending', 'Confirmed', 'Rejected'],
+                    datasets: [{
+                        data: [
+                            {{ payment_status_counts.pending }}, 
+                            {{ payment_status_counts.confirmed }}, 
+                            {{ payment_status_counts.rejected }}
+                        ],
+                        backgroundColor: [
+                            '#ECC94B', '#48BB78', '#F56565'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Payment Proof Status Distribution'
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</div>
+{% endblock %}

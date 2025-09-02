@@ -129,120 +129,154 @@
 
 
 <!-- Payment Modal -->
-
 <div class="modal fade" id="paymentModal" tabindex="-1" role="dialog" aria-labelledby="paymentModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
-        <form method="POST" enctype="multipart/form-data" action="{% url 'submit_proof' order_number=order.order_number %}">
-            {% csrf_token %}
-            <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="paymentModalLabel">
-                        <i class="fa fa-money mr-2"></i> Payment Instructions
-                    </h5>
-                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+      <form method="POST" enctype="multipart/form-data" action="{% url 'submit_proof' order_number=order.order_number %}">
+        {% csrf_token %}
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title" id="paymentModalLabel">
+              <i class="fa fa-money mr-2"></i> Payment Instructions
+            </h5>
+            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+  
+          <div class="modal-body">
+            <div class="row">
+              <!-- Left Column -->
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label><strong>Select Payment Method:</strong></label>
+                  <select class="form-control" id="paymentMethod" name="payment_method" required>
+                    <option value="">Please Select your Payment Method</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Mobile Money">Mobile Money</option>
+                  </select>
                 </div>
-
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="card mb-3">
-                                <div class="card-header bg-light">
-                                    <strong>Payment Details</strong>
-                                </div>
-                                <div class="card-body">
-                                    <p>Please send your total payment of <strong>₵{{ order.order_total }} GHS</strong> to:</p>
-                                    <ul class="list-group list-group-flush">
-                                        <li class="list-group-item d-flex justify-content-between">
-                                            <span>MoMo Number:</span>
-                                            <strong>0593 021 696</strong>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between">
-                                            <span>Name:</span>
-                                            <strong>Francis </strong>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between">
-                                            <span>Reference:</span>
-                                            <code>{{ order.order_number }}</code>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-6">
-                            <div class="alert alert-warning">
-                                <i class="fa fa-exclamation-triangle mr-2"></i>
-                                <strong>Important:</strong> Use the order number as reference for easy identification.
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="proof"><strong>Upload Payment Screenshot:</strong></label>
-                                <input type="file" name="proof" class="form-control-file border p-2" required>
-                                <small class="form-text text-muted">Please ensure your screenshot clearly shows the payment details.</small>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="note"><strong>Additional Note (optional):</strong></label>
-                                <textarea class="form-control" name="note" rows="2" placeholder="Any additional information..."></textarea>
-                            </div>
-                        </div>
-                    </div>
+  
+                <div class="form-group d-none" id="mobileMoneyProviderGroup">
+                  <label><strong>Select Mobile Money Provider:</strong></label>
+                  <select class="form-control" id="mobileProvider">
+                    <option value="MTN">MTN</option>
+                    <option value="AirtelTigo">AirtelTigo</option>
+                    <option value="Telecel">Telecel</option>
+                  </select>
                 </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-success">
-                        <i class="fa fa-check mr-2"></i> Submit Proof
-                    </button>
+  
+                <!-- Dynamic Payment Details -->
+                <div id="paymentDetails" class="card mt-3 d-none">
+                  <div class="card-header bg-light">
+                    <strong>Payment Details</strong>
+                  </div>
+                  <div class="card-body" id="paymentDetailsBody">
+                    <!-- Content inserted dynamically -->
+                  </div>
                 </div>
+              </div>
+  
+              <!-- Right Column -->
+              <div class="col-md-6">
+                <div class="alert alert-warning">
+                  <i class="fa fa-exclamation-triangle mr-2"></i>
+                  <strong>Important:</strong> Use your order number <code>{{ order.order_number }}</code> as reference.
+                </div>
+  
+                <div class="form-group">
+                  <label><strong>Upload Payment Screenshot:</strong></label>
+                  <input type="file" name="proof" class="form-control-file border p-2" required>
+                  <small class="form-text text-muted">Ensure your screenshot clearly shows the payment details.</small>
+                </div>
+  
+                <div class="form-group">
+                  <label><strong>Additional Note (optional):</strong></label>
+                  <textarea class="form-control" name="note" rows="2" placeholder="Any additional information..."></textarea>
+                </div>
+              </div>
             </div>
-        </form>
+          </div>
+  
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success">
+              <i class="fa fa-check mr-2"></i> Submit Proof
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
-</div>
-<!-- <div class="modal fade" id="paymentModal" tabindex="-1" role="dialog" aria-labelledby="paymentModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <form method="POST" enctype="multipart/form-data"
-            action="{% url 'submit_proof' order_number=order.order_number %}">
-            {% csrf_token %}
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="paymentModalLabel">Payment Instructions</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
+  </div>
 
-                    <p>Please send your total payment (₵{{ order.order_total }}) to the following account:</p>
-                    <ul>
-                        <li><strong>MoMo Number:</strong> 0593 021 696</li>
-                        <li><strong>Name:</strong> Francis</li>
-                        <li><strong>Reference:</strong> <code>{{ order_number }}</code></li>
-                        <li><strong>Please make sure you use the order number as reference.</strong></li>
-                    </ul>
-
-                    <hr>
-                    <div class="form-group">
-                        <label for="proof">Upload Payment Screenshot:</label>
-                        <input type="file" name="proof" class="form-control-file" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="notes">Additional Note (optional):</label>
-                        <textarea class="form-control" name="note" rows="2"></textarea>
-                    </div>
-
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-success">Submit Proof</button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div> -->
-
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const paymentMethodSelect = document.getElementById('paymentMethod');
+        const mobileProviderGroup = document.getElementById('mobileMoneyProviderGroup');
+        const mobileProviderSelect = document.getElementById('mobileProvider');
+        const paymentDetailsCard = document.getElementById('paymentDetails');
+        const paymentDetailsBody = document.getElementById('paymentDetailsBody');
+    
+        function updatePaymentDetails(method, provider = null) {
+            let content = '';
+             if (method === 'Bank Transfer') {
+                content = `
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Bank:</strong> ABSA Ghana</li>
+                        <li class="list-group-item"><strong>Account Name:</strong> Francis Ltd</li>
+                        <li class="list-group-item"><strong>Account Number:</strong> 0123456789</li>
+                        <li class="list-group-item"><strong>Reference:</strong> {{ order.order_number }}</li>
+                    </ul>`;
+            } else if (method === 'Mobile Money') {
+                if (provider === 'MTN') {
+                    content = `
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>MTN Number:</strong> 0593 021 696</li>
+                            <li class="list-group-item"><strong>Name:</strong> Francis MTN</li>
+                            <li class="list-group-item"><strong>Reference:</strong> {{ order.order_number }}</li>
+                        </ul>`;
+                } else if (provider === 'AirtelTigo') {
+                    content = `
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>AirtelTigo Number:</strong> 0260 123 456</li>
+                            <li class="list-group-item"><strong>Name:</strong> Francis AirtelTigo</li>
+                            <li class="list-group-item"><strong>Reference:</strong> {{ order.order_number }}</li>
+                        </ul>`;
+                } else if (provider === 'Telecel') {
+                    content = `
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>Telecel Number:</strong> 0201 999 888</li>
+                            <li class="list-group-item"><strong>Name:</strong> Francis Telecel</li>
+                            <li class="list-group-item"><strong>Reference:</strong> {{ order.order_number }}</li>
+                        </ul>`;
+                }
+            }
+    
+            if (content) {
+                paymentDetailsBody.innerHTML = content;
+                paymentDetailsCard.classList.remove('d-none');
+            } else {
+                paymentDetailsCard.classList.add('d-none');
+            }
+        }
+    
+        paymentMethodSelect.addEventListener('change', function () {
+            const selected = this.value;
+            if (selected === 'Mobile Money') {
+                mobileProviderGroup.classList.remove('d-none');
+                updatePaymentDetails(selected, mobileProviderSelect.value);
+            } else {
+                mobileProviderGroup.classList.add('d-none');
+                updatePaymentDetails(selected);
+            }
+        });
+    
+        mobileProviderSelect.addEventListener('change', function () {
+            if (paymentMethodSelect.value === 'Mobile Money') {
+                updatePaymentDetails('Mobile Money', this.value);
+            }
+        });
+    });
+    </script>
+    
 
 {% endblock %}

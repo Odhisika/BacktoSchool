@@ -11,6 +11,7 @@ import datetime
 
 class Product(models.Model):
     product_name = models.CharField(max_length=200, unique=True)
+    store = models.ForeignKey('vendors.Store', on_delete=models.CASCADE, related_name='products', null=True, blank=True)
     slug = models.SlugField(max_length=200, unique=True)
     description = models.TextField(max_length=5000, blank=True)
     price = models.IntegerField()
@@ -75,7 +76,7 @@ class Footwear(Product):
     shoe_type = models.CharField(max_length=50)
     colors = models.ManyToManyField(Color, blank=True, related_name='footwears')
     footsizes = models.ManyToManyField(FootSize, blank=True, related_name='footwears')
-
+    
 
 class Clothing(Product):
     clothing_category = models.ForeignKey(ClothingCategory, on_delete=models.CASCADE, related_name="clothing", default=1)

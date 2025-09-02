@@ -23,6 +23,7 @@ def books_by_category(request, category_slug):
         'primary': 'books/primary.html',
         'jhs': 'books/jhs.html',
         'shs': 'books/shs.html',
+        'others': 'books/others.html',
     }
 
     # Always return a template — even if the slug is invalid

@@ -407,7 +407,7 @@
     <div class="mobile-search">
       <div class="search-container" style="display: flex; width: 100%;">
         <select class="category-select" onchange="location.href=this.value;">
-          <option value="{% url 'home' %}">All</option>
+          <option value="{% url 'allproducts' %}">All</option>
           <option value="{% url 'books' %}">Books</option>
           <option value="{% url 'provisions' %}">Provisions</option>
           <option value="{% url 'footwear' %}">Footwear</option>
@@ -433,7 +433,7 @@
         <span style="margin-left: 8px;">All</span>
       </div>
       <ul class="sub-nav-links">
-        <li><a href="{% url 'home' %}" class="sub-nav-link">Today's Deals</a></li>
+        <li><a href="{% url 'allproducts' %}" class="sub-nav-link">All Products</a></li>
         <li><a href="{% url 'home' %}" class="sub-nav-link">Best Sellers</a></li>
         <li><a href="{% url 'home' %}" class="sub-nav-link">New Arrivals</a></li>
         <li><a href="{% url 'provisions' %}" class="sub-nav-link">School Essentials</a></li>
