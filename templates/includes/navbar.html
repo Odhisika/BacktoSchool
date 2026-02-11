@@ -1,485 +1,81 @@
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BackToSchool</title>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-  <style>
-    /* Navbar styles */
-    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Roboto', Arial, sans-serif;
-    }
-    
-    body {
-      background-color: #f5f5f5;
-    }
-    
-    .navbar {
-      background-color: #ffffff;
-      color: #333;
-      position: fixed;
-      top: 0;
-      width: 100%;
-      z-index: 1000;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    }
-    
-    .navbar-container {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 0.8rem 1rem;
-      max-width: 1500px;
-      margin: 0 auto;
-    }
-    
-    .logo {
-      display: flex;
-      align-items: center;
-      margin-right: 2rem;
-      text-decoration: none;
-    }
-    
-    .logo h1 {
-      color: #071ff0;
-      font-size: 1.8rem;
-      font-weight: bold;
-    }
-    
-    .search-container {
-      flex-grow: 1;
-      display: flex;
-      max-width: 700px;
-      margin: 0 1rem;
-    }
-    
-    .category-select {
-      padding: 0.5rem;
-      background-color: #f3f3f3;
-      border: 1px solid #ddd;
-      border-radius: 4px 0 0 4px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    
-    .search-input {
-      flex-grow: 1;
-      padding: 0.5rem 1rem;
-      border: 1px solid #ddd;
-      border-left: none;
-      outline: none;
-      font-size: 1rem;
-    }
-    
-    .search-button {
-      background-color: #0d90c4;
-      color: white;
-      border: none;
-      padding: 0.5rem 1rem;
-      border-radius: 0 4px 4px 0;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
-    
-    .search-button:hover {
-      background-color: #0a7aa9;
-    }
-    
-    .nav-links {
-      display: flex;
-      align-items: center;
-      margin-left: auto;
-    }
-    
-    .nav-link {
-      color: #333;
-      text-decoration: none;
-      padding: 0.5rem;
-      margin: 0 0.5rem;
-      font-size: 0.9rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: color 0.2s;
-    }
-    
-    .nav-link:hover {
-      color: #0d90c4;
-    }
-    
-    .nav-line-1 {
-      font-size: 0.7rem;
-      color: #666;
-    }
-    
-    .nav-line-2 {
-      font-weight: bold;
-    }
-    
-    .cart-link {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      font-size: 0.9rem;
-    }
-    
-    .cart-count {
-      background-color: #0d90c4;
-      color: white;
-      border-radius: 50%;
-      padding: 0.1rem 0.4rem;
-      font-size: 0.7rem;
-      margin-left: 5px;
-    }
-    
-    .sub-navbar {
-      background-color: #2104a3;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      position: fixed;
-      top: 65px;
-      width: 100%;
-      z-index: 999;
-    }
-    
-    .sub-nav-container {
-      max-width: 1500px;
-      margin: 0 auto;
-      width: 100%;
-      display: flex;
-      align-items: center;
-    }
-    
-    .hamburger-menu {
-      display: flex;
-      align-items: center;
-      color: white;
-      margin-right: 1rem;
-      cursor: pointer;
-      padding: 0.8rem;
-      background-color: #1a0382;
-    }
-    
-    .hamburger-menu:hover {
-      background-color: #150261;
-    }
-    
-    .sub-nav-links {
-      display: flex;
-      list-style: none;
-      overflow-x: auto;
-      white-space: nowrap;
-      -ms-overflow-style: none;  /* IE and Edge */
-      scrollbar-width: none;  /* Firefox */
-    }
-    
-    .sub-nav-links::-webkit-scrollbar {
-      display: none;
-    }
-    
-    .sub-nav-link {
-      color: white;
-      text-decoration: none;
-      padding: 0.8rem;
-      font-size: 0.9rem;
-      transition: background-color 0.2s;
-    }
-    
-    .sub-nav-link:hover {
-      background-color: #150261;
-    }
-    
-    .mobile-search {
-      display: none;
-    }
-    
-    .mobile-nav-icons {
-      display: none;
-    }
-    
-    .user-profile {
-      display: flex;
-      align-items: center;
-      margin: 0 0.5rem;
-      text-decoration: none;
-      color: #333;
-    }
-    
-    .user-profile img {
-      margin-right: 0.5rem;
-    }
-    
-    .badge {
-      background-color: #e74c3c;
-      color: white;
-      border-radius: 50%;
-      padding: 0.1rem 0.4rem;
-      font-size: 0.7rem;
-      margin-left: 5px;
-    }
-    
-    /* Main content area - adjust for proper spacing below fixed navbars */
-    /* .content {
-      margin-top: 120px;
-      padding: 8px;
-      .specific-page .hhh {
-      margin-top: 0 !important;
-    } */
-
-      
-    /* } */
-    
-    /* Make sure the sub-navbar is visible on all screens */
-    .sub-navbar {
-      position: fixed;
-      top: 90px; 
-      width: 100%;
-      z-index: 999;
-    
-
-    }
-    
-    @media (max-width: 990px) {
-      .search-container {
-        display: none;
-      }
-      
-      .navbar-container {
-        padding: 0.6rem 1rem;
-      }
-      
-      .logo h1 {
-        font-size: 1.4rem;
-      }
-      
-      .mobile-search {
-        display: flex;
-        padding: 0.5rem 1rem;
-        background-color: #f5f5f5;
-        border-top: 1px solid #ddd;
-      }
-      
-      .nav-links {
-        margin-left: auto;
-      }
-      
-      .nav-link {
-        font-size: 0.8rem;
-        margin: 0 0.3rem;
-      }
-      
-      /* Adjust sub-navbar position for mobile screens */
-      .sub-navbar {
-        top: 110px;
-      }
-      
-      .mobile-nav-icons {
-        display: flex;
-        justify-content: space-around;
-        background-color: #ffffff;
-        padding: 0.5rem 0;
-        border-top: 1px solid #ddd;
-        position: fixed;
-        bottom: 0;
-        width: 100%;
-        z-index: 999;
-      }
-      
-      .mobile-nav-icon {
-        color: #333;
-        text-decoration: none;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        font-size: 0.7rem;
-      }
-      
-      .mobile-nav-icon i {
-        font-size: 1.2rem;
-        margin-bottom: 4px;
-        color: #0d90c4;
-      }
-      
-       @keyframes slide {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
-    }
-
-    .content {
-      margin-top: 120px;
-      padding: 20px;
-      position: absolute;
-      width: 100%;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      animation: slide 5s linear infinite;
-    }
-
-    }
-    
-    @media (max-width: 600px) {
-      .logo h1 {
-        font-size: 1.2rem;
-      }
-      
-      .small-screen-hide {
-        display: none !important;
-      }
-      
-      .nav-link {
-        margin: 0 0.2rem;
-        padding: 0.3rem;
-        font-size: 0.7rem;
-      }
-      
-      .sub-nav-link {
-        padding: 0.6rem 0.4rem;
-        font-size: 0.8rem;
-      }
-    }
-  </style>
-</head>
-<body>
-  <!-- Main Navbar -->
-  <nav class="navbar">
-    <div class="navbar-container">
-      <a href="{% url 'home' %}" class="logo">
-        <h1>BackToSchool</h1>
+<header class="amazon-header">
+  <nav class="amazon-topbar">
+    <div class="amazon-topbar-inner container-fluid">
+      <a href="{% url 'home' %}" class="brand-link" aria-label="BackToSchool home">
+        <img src="{% static 'images/logo.png' %}" alt="BackToSchool" class="brand-logo">
+        <span class="brand-text">BackToSchool</span>
       </a>
-      
-      <div class="search-container">
-        <select class="category-select" onchange="location.href=this.value;">
-          <option value="{% url 'home' %}">All</option>
-          <option value="{% url 'books' %}">Books</option>
-          <option value="{% url 'provisions' %}">Provisions</option>
-          <option value="{% url 'footwear' %}">Footwear</option>
-          <option value="{% url 'electronics' %}">Electronics</option>
-          <option value="{% url 'stationary' %}">Stationary</option>
-          <option value="{% url 'clothing' %}">Uniforms & others</option>
-        </select>
-        <form action="{% url 'search' %}" method="GET" class="search-form">
-          <input type="text" name="keyword" class="search-input" placeholder="Search CampusCart..." required>
-          <button type="submit" class="search-button">
-            <i class="fas fa-search"></i>
-          </button>
-        </form>
-      </div>
-      
-      <div class="nav-links">
-        {% if user.id is None %}
-          <a href="{% url 'login' %}" class="nav-link">
-            <span class="nav-line-1">Hello, Sign in</span>
-            <span class="nav-line-2">Account</span>
-          </a>
-        {% else %}
-          <a href="{% url 'dashboard' %}" class="user-profile">
-            {% if user.userprofile.profile_picture %}
-              <img src="{{ user.userprofile.profile_picture.url }}" alt="User Profile" class="rounded-circle" width="24" height="24">
-            {% else %}
-              <img src="{% static './images/defualt_user.png' %}" alt="Default Profile Picture" width="24" height="24" style="border-radius:50%;">
-            {% endif %}
-            <span class="nav-line-2">{{ user.first_name }}</span>
-          </a>
-        {% endif %}
-        
-        <a href="{% url 'my_orders' %}" class="nav-link small-screen-hide">
-          <span class="nav-line-1">Returns &</span>
-          <span class="nav-line-2">Orders</span>
-        </a>
-        
-        <a href="{% url 'cart' %}" class="nav-link cart-link">
-          <i class="fas fa-shopping-cart" style="font-size: 1.2rem;"></i>
-          <span class="nav-line-2" style="margin-left: 5px;">Cart</span>
-          <span class="badge badge-pill badge-danger notify">{{cart_count}}</span>
-        </a>
-      </div>
-    </div>
-    
-    <div class="mobile-search">
-      <div class="search-container" style="display: flex; width: 100%;">
-        <select class="category-select" onchange="location.href=this.value;">
+
+      <a href="{% url 'store' %}" class="deliver-pill d-none d-lg-flex">
+        <i class="fas fa-map-marker-alt"></i>
+        <span>
+          <small>Delivering to</small>
+          <strong>Ghana</strong>
+        </span>
+      </a>
+
+      <form action="{% url 'search' %}" method="GET" class="amazon-search" role="search">
+        <select class="search-category" onchange="location.href=this.value;" aria-label="Select category">
           <option value="{% url 'allproducts' %}">All</option>
           <option value="{% url 'books' %}">Books</option>
           <option value="{% url 'provisions' %}">Provisions</option>
           <option value="{% url 'footwear' %}">Footwear</option>
           <option value="{% url 'electronics' %}">Electronics</option>
-          <option value="{% url 'stationary' %}">Stationary</option>
-          <option value="{% url 'clothing' %}">Uniforms & others</option>
+          <option value="{% url 'stationary' %}">Stationery</option>
+          <option value="{% url 'clothing' %}">Uniforms</option>
         </select>
-        <form action="{% url 'search' %}" method="GET" class="search-form" style="display: flex; flex-grow: 1;">
-          <input type="text" name="keyword" class="search-input" placeholder="Search CampusCart..." required style="flex-grow: 1;">
-          <button type="submit" class="search-button">
-            <i class="fas fa-search"></i>
-          </button>
-        </form>
+        <input type="text" name="keyword" class="search-input" placeholder="Search BackToSchool" required>
+        <button type="submit" class="search-btn" aria-label="Search">
+          <i class="fas fa-search"></i>
+        </button>
+      </form>
+
+      <div class="topbar-actions">
+        {% if user.id is None %}
+          <a href="{% url 'login' %}" class="topbar-link">
+            <small>Hello, sign in</small>
+            <strong>Account</strong>
+          </a>
+        {% else %}
+          <a href="{% url 'dashboard' %}" class="topbar-link user-link">
+            {% if user.userprofile.profile_picture %}
+              <img src="{{ user.userprofile.profile_picture.url }}" alt="User" class="user-avatar">
+            {% else %}
+              <img src="{% static './images/defualt_user.png' %}" alt="User" class="user-avatar">
+            {% endif %}
+            <span>
+              <small>Hello, {{ user.first_name|default:user.username }}</small>
+              <strong>Dashboard</strong>
+            </span>
+          </a>
+        {% endif %}
+
+        <a href="{% url 'my_orders' %}" class="topbar-link d-none d-md-flex">
+          <small>Returns</small>
+          <strong>& Orders</strong>
+        </a>
+
+        <a href="{% url 'cart' %}" class="cart-link">
+          <i class="fas fa-shopping-cart"></i>
+          <span>Cart</span>
+          <span class="cart-count">{{ cart_count }}</span>
+        </a>
       </div>
     </div>
   </nav>
-  
-  <!-- Sub Navbar -->
-  <div class="sub-navbar">
-    <div class="sub-nav-container">
-      <div class="hamburger-menu">
-        <i class="fas fa-bars"></i>
-        <span style="margin-left: 8px;">All</span>
-      </div>
-      <ul class="sub-nav-links">
-        <li><a href="{% url 'allproducts' %}" class="sub-nav-link">All Products</a></li>
-        <li><a href="{% url 'home' %}" class="sub-nav-link">Best Sellers</a></li>
-        <li><a href="{% url 'home' %}" class="sub-nav-link">New Arrivals</a></li>
-        <li><a href="{% url 'provisions' %}" class="sub-nav-link">School Essentials</a></li>
-        <li><a href="{% url 'home' %}" class="sub-nav-link">Technology</a></li>
-        <li><a href="{% url 'books' %}#" class="sub-nav-link">Textbooks</a></li>
-        <li><a href="{% url 'clothing' %}" class="sub-nav-link">Uniforms</a></li>
-        <li><a href="{% url 'stationary' %}" class="sub-nav-link">Stationery</a></li>
-        <li><a href="{% url 'home' %}" class="sub-nav-link">Sale</a></li>
-      </ul>
+
+  <div class="amazon-subnav">
+    <div class="container-fluid amazon-subnav-inner">
+      <a href="{% url 'allproducts' %}" class="subnav-item"><i class="fas fa-bars"></i> All</a>
+      <a href="{% url 'home' %}" class="subnav-item">Best Sellers</a>
+      <a href="{% url 'store' %}" class="subnav-item">Today Deals</a>
+      <a href="{% url 'provisions' %}" class="subnav-item">School Essentials</a>
+      <a href="{% url 'electronics' %}" class="subnav-item">Tech</a>
+      <a href="{% url 'books' %}" class="subnav-item">Textbooks</a>
+      <a href="{% url 'clothing' %}" class="subnav-item">Uniforms</a>
+      <a href="{% url 'stationary' %}" class="subnav-item">Stationery</a>
     </div>
   </div>
-  
-  <!-- Mobile Navigation Icons - Shows at bottom of screen on mobile -->
-  <div class="mobile-nav-icons">
-    <a href="{% url 'home' %}" class="mobile-nav-icon">
-      <i class="fas fa-home"></i>
-      <span>Home</span>
-    </a>
-    <a href="#" class="mobile-nav-icon">
-      <i class="fas fa-search"></i>
-      <span>Search</span>
-    </a>
-    <a href="{% url 'my_orders' %}" class="mobile-nav-icon">
-      <i class="fas fa-box"></i>
-      <span>Orders</span>
-    </a>
-    <a href="{% url 'cart' %}" class="mobile-nav-icon">
-      <i class="fas fa-shopping-cart"></i>
-      <span>Cart</span>
-    </a>
-    <a href="{% url 'dashboard' %}" class="mobile-nav-icon">
-      <i class="fas fa-user"></i>
-      <span>Account</span>
-    </a>
-  </div>
-<div>
-
-</div>
-</body>
-</html>
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-<!-- <script>
-window.onload = function() {
-  const subNavbarHeight = document.querySelector('.sub-navbar').offsetHeight;
-  document.querySelector('.main-content').style.marginTop = subNavbarHeight + 'px';
-};
-</script> -->
+</header>
